@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lunara — Kalender Siklus Wanita</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== HEADER (1) ===== -->
+<header>
+  <div class="brand">
+    <div class="logo">🌙</div>
+    <span class="txt">Lunara</span>
+  </div>
+  <div class="search-wrap">
+    <input type="text" id="globalSearch" placeholder="Cari catatan atau artikel...">
+    <button class="btn-cari" onclick="doSearch()">Cari</button>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" title="Notifikasi" onclick="navigate('pengingat')">
+      🔔<span class="badge" id="lonceng"></span>
+    </button>
+    <button class="icon-btn" title="Akun" onclick="navigate('profil')">👤</button>
+  </div>
+</header>
+
+<!-- ===== NAVIGATION (2) ===== -->
+<nav id="mainNav">
+  <button class="active" data-page="beranda" onclick="navigate('beranda')">🏠 Beranda</button>
+  <button data-page="catat" onclick="navigate('catat')">📝 Catat</button>
+  <button data-page="riwayat" onclick="navigate('riwayat')">📊 Riwayat</button>
+  <button data-page="artikel" onclick="navigate('artikel')">📚 Artikel</button>
+  <button data-page="pengingat" onclick="navigate('pengingat')">⏰ Pengingat</button>
+</nav>
+
+<main>
+
+<!-- ================= BERANDA ================= -->
+<section class="page active" id="page-beranda">
+  <div class="breadcrumb">Beranda &gt; <b>Kalender Bulanan</b></div>
+  <h1>Kalender siklus</h1>
+
+  <div class="home-grid">
+    <!-- KALENDER -->
+    <div class="card calendar-card">
+      <div class="cal-head">
+        <h2 id="monthLabel">November 2026</h2>
+        <div class="cal-nav">
+          <button onclick="changeMonth(-1)">◀</button>
+          <button onclick="goToday()">Hari Ini</button>
+          <button onclick="changeMonth(1)">▶</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend">
+        <span><i class="dot m"></i> M — Menstruasi</span>
+        <span><i class="dot s"></i> S — Masa Subur</span>
+        <span><i class="dot o"></i> O — Ovulasi</span>
+        <span><i class="dot" style="background:#FFFDF9;border:2px solid var(--rose-dark)"></i> Hari ini</span>
+      </div>
+      <details class="info-i"><summary>ⓘ Apa arti M, S, dan O?</summary><p>M: hari haid. S: perkiraan masa subur. O: perkiraan ovulasi. Semuanya dihitung dari profil Anda, bisa meleset, dan tidak boleh dipakai sebagai cara mencegah kehamilan.</p></details>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="side-stack">
+      <div class="phase-card" id="ringkasanFase">
+        <h3>🌷 Ringkasan Fase</h3>
+        <p>Hari ke-<span class="highlight">10</span> siklus</p>
+        <p>Haid berikutnya: <b style="color:var(--rose-dark)">3 Des 2026</b></p>
+        <p style="margin-top:6px;">Fase folikuler — energi mulai meningkat, jaga hidrasi ya 💧</p>
+      </div>
+
+      <div class="card quick-form">
+        <div class="section-title">✨ Catat Cepat</div>
+        <fieldset class="seg" id="quickFlow"><legend>Aliran</legend><div><label><input type="radio" name="qAliran" value="Tidak ada" checked><span>Tidak ada</span></label><label><input type="radio" name="qAliran" value="Ringan"><span>Ringan</span></label><label><input type="radio" name="qAliran" value="Sedang"><span>Sedang</span></label><label><input type="radio" name="qAliran" value="Deras"><span>Deras</span></label></div></fieldset>
+        <fieldset class="seg" id="quickMood"><legend>Suasana hati</legend><div><label><input type="radio" name="qMood" value="Senang"><span>Senang</span></label><label><input type="radio" name="qMood" value="Biasa" checked><span>Biasa</span></label><label><input type="radio" name="qMood" value="Sedih"><span>Sedih</span></label><label><input type="radio" name="qMood" value="Mudah Emosi"><span>Mudah Emosi</span></label></div></fieldset>
+        <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="quickSave()">
+          Simpan catatan hari ini
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS BANNER -->
+  <div class="tips-banner">
+    <div class="banner-img">
+      <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=400&q=80" alt="Secangkir teh jahe hangat">
+    </div>
+    <div>
+      <h4>Tips Kesehatan Hari Ini</h4>
+      <p>Minum teh jahe hangat dapat membantu meredakan kram perut saat menstruasi. Lengkapi juga dengan makanan kaya zat besi seperti bayam dan kacang merah.</p>
+      <a href="https://hellosehat.com/wanita/menstruasi/" target="_blank" rel="noopener" style="color:var(--rose-dark);font-weight:600;">Baca selengkapnya →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CATAT HARIAN ================= -->
+<section class="page" id="page-catat">
+  <div class="breadcrumb">Beranda &gt; <b>Catat Harian</b></div>
+  <div class="card">
+    <h1>📝 Catat harian</h1>
+    <div class="form-grid">
+      <div class="form-group full"><label for="catatDate">Tanggal</label><input type="date" id="catatDate"></div>
+      <fieldset class="seg full" id="catatFlow"><legend>Aliran</legend><div><label><input type="radio" name="cAliran" value="Tidak ada" checked><span>Tidak ada</span></label><label><input type="radio" name="cAliran" value="Ringan"><span>Ringan</span></label><label><input type="radio" name="cAliran" value="Sedang"><span>Sedang</span></label><label><input type="radio" name="cAliran" value="Deras"><span>Deras</span></label></div></fieldset>
+      <fieldset class="seg full" id="catatMood"><legend>Suasana hati</legend><div><label><input type="radio" name="cMood" value="Senang"><span>Senang</span></label><label><input type="radio" name="cMood" value="Biasa" checked><span>Biasa</span></label><label><input type="radio" name="cMood" value="Sedih"><span>Sedih</span></label><label><input type="radio" name="cMood" value="Mudah Emosi"><span>Mudah Emosi</span></label></div></fieldset>
+      <div class="full"><span class="judul">Gejala</span><div class="chips">
+        <label><input type="checkbox" name="gejala" value="Kram"> Kram</label>
+        <label><input type="checkbox" name="gejala" value="Pusing"> Pusing</label>
+        <label><input type="checkbox" name="gejala" value="Lelah"> Lelah</label>
+        <label><input type="checkbox" name="gejala" value="Nyeri punggung"> Nyeri punggung</label>
+        <label><input type="checkbox" name="gejala" value="Mual"> Mual</label>
+      </div></div>
+      <div class="form-group full"><label for="catatNote">Catatan</label><textarea id="catatNote" rows="3" placeholder="Tulis hal lain yang ingin diingat (opsional)"></textarea></div>
+    </div>
+    <p class="bantu" id="drafInfo" role="status">Isian disimpan otomatis sebagai draf.</p>
+    <div class="form-actions">
+      <button class="btn btn-soft" onclick="batalCatat()">Batal</button>
+      <button class="btn btn-primary" onclick="saveDaily()">Simpan catatan</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RIWAYAT SIKLUS ================= -->
+<section class="page" id="page-riwayat">
+  <div class="breadcrumb">Beranda &gt; <b>Riwayat Siklus</b></div>
+  <h1>Riwayat siklus</h1>
+  <div class="riwayat-grid">
+    <div class="card">
+      <div class="form-group"><label for="filterTahun">Tahun</label><select id="filterTahun" onchange="renderRiwayat()"></select></div>
+      <div class="phase-card" style="margin-top:16px;"><h3>📈 Ringkasan</h3><p id="ringkasanRiwayat"></p></div>
+    </div>
+    <div class="card">
+      <div class="section-title">📊 Panjang siklus (maks. 6 terakhir)</div>
+      <div id="isiRiwayat"></div>
+      <button class="btn btn-outline btn-block" id="eksporPdf" style="margin-top:18px;" onclick="window.print()">⬇️ Cetak / simpan PDF</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ARTIKEL (SLIDER) ================= -->
+<section class="page" id="page-artikel">
+  <div class="breadcrumb">Beranda &gt; <b>Artikel Kesehatan</b></div>
+  <h1>Artikel kesehatan</h1>
+
+  <div class="card" style="margin-bottom:22px;display:flex;gap:10px;flex-wrap:wrap;">
+    <div class="search-wrap" style="flex:1;">
+      <input type="text" id="artikelSearch" placeholder="Contoh: kram, tidur, nutrisi" aria-label="Cari artikel">
+    </div>
+    <button class="btn btn-primary" onclick="filterArtikel()">Cari</button>
+  </div>
+
+  <div class="card kosong" id="artikelKosong" hidden><p>Tidak ada artikel yang cocok. Coba kata lain, misalnya “kram”.</p><button class="btn btn-soft" onclick="el('artikelSearch').value='';filterArtikel()">Tampilkan semua artikel</button></div>
+  <div class="slider-wrap">
+    <button class="slider-arrow left" onclick="slideArtikel(-1)" aria-label="Sebelumnya">◀</button>
+    <div class="artikel-viewport">
+      <div class="artikel-track" id="artikelTrack">
+
+        <!-- SLIDE 1 -->
+        <div class="artikel-card">
+          <div class="thumb"><img src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=600&q=80" alt="Kompres hangat untuk nyeri haid"></div>
+          <div class="body">
+            <h4>Mengatasi Nyeri Haid Secara Alami</h4>
+            <p>Kompres hangat, olahraga ringan, dan teh herbal dapat meredakan kram tanpa obat.</p>
+            <a href="https://hellosehat.com/wanita/menstruasi/" target="_blank" rel="noopener">Baca selengkapnya →</a>
+          </div>
+        </div>
+        <div class="artikel-card">
+          <div class="thumb"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80" alt="Makanan sehat saat menstruasi"></div>
+          <div class="body">
+            <h4>Makanan Sehat Saat Menstruasi</h4>
+            <p>Zat besi, magnesium, dan vitamin B6 membantu menjaga energi dan suasana hati.</p>
+            <a href="https://hellosehat.com/nutrisi/" target="_blank" rel="noopener">Baca selengkapnya →</a>
+          </div>
+        </div>
+        <div class="artikel-card">
+          <div class="thumb"><img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80" alt="Yoga ringan untuk kram perut"></div>
+          <div class="body">
+            <h4>Yoga Ringan untuk Kram Perut</h4>
+            <p>Gerakan lembut seperti child pose dan cat-cow membantu melancarkan peredaran darah.</p>
+            <a href="https://hellosehat.com/wanita/menstruasi/" target="_blank" rel="noopener">Baca selengkapnya →</a>
+          </div>
+        </div>
+
+        <!-- SLIDE 2 -->
+        <div class="artikel-card">
+          <div class="thumb"><img src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=600&q=80" alt="Kualitas tidur saat PMS"></div>
+          <div class="body">
+            <h4>Kualitas Tidur Saat PMS</h4>
+            <p>Kurangi kafein dan buat rutinitas tidur yang nyaman untuk mengurangi insomnia.</p>
+            <a href="https://hellosehat.com/wanita/" target="_blank" rel="noopener">Baca selengkapnya →</a>
+          </div>
+        </div>
+        <div class="artikel-card">
+          <div class="thumb"><img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80" alt="Konsultasi ke dokter"></div>
+          <div class="body">
+            <h4>Kapan Harus ke Dokter?</h4>
+            <p>Kenali tanda siklus tidak normal yang perlu diperiksakan ke tenaga kesehatan.</p>
+            <a href="https://bicaraperempuan.com/" target="_blank" rel="noopener">Baca selengkapnya →</a>
+          </div>
+        </div>
+        <div class="artikel-card">
+          <div class="thumb"><img src="https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=600&q=80" alt="Hidrasi tubuh dengan air mineral"></div>
+          <div class="body">
+            <h4>Pentingnya Hidrasi Tubuh</h4>
+            <p>Minum cukup air mengurangi kembung dan membantu menjaga mood tetap stabil.</p>
+            <a href="https://hellosehat.com/nutrisi/" target="_blank" rel="noopener">Baca selengkapnya →</a>
+          </div>
+        </div>
+
+        <!-- SLIDE 3 -->
+        <div class="artikel-card">
+          <div class="thumb"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=600&q=80" alt="Olahraga ringan saat haid"></div>
+          <div class="body">
+            <h4>Olahraga Ringan Saat Haid</h4>
+            <p>Jalan kaki dan stretching membantu mengurangi nyeri tanpa membebani tubuh.</p>
+            <a href="https://hellosehat.com/wanita/menstruasi/" target="_blank" rel="noopener">Baca selengkapnya →</a>
+          </div>
+        </div>
+        <div class="artikel-card">
+          <div class="thumb"><img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?auto=format&fit=crop&w=600&q=80" alt="Endometriosis dan kesehatan reproduksi"></div>
+          <div class="body">
+            <h4>Mengenal Endometriosis</h4>
+            <p>Nyeri haid berat dan berkepanjangan perlu diwaspadai sebagai tanda endometriosis.</p>
+            <a href="https://bicaraperempuan.com/" target="_blank" rel="noopener">Baca selengkapnya →</a>
+          </div>
+        </div>
+        <div class="artikel-card">
+          <div class="thumb"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=600&q=80" alt="Kesehatan reproduksi remaja"></div>
+          <div class="body">
+            <h4>Edukasi Kesehatan Reproduksi</h4>
+            <p>Pahami siklus menstruasi dan hak kesehatan reproduksi sejak dini.</p>
+            <a href="https://pkbi.or.id/" target="_blank" rel="noopener">Baca selengkapnya →</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <button class="slider-arrow right" onclick="slideArtikel(1)" aria-label="Berikutnya">▶</button>
+  </div>
+
+  <div class="pagination" id="artikelPagination"></div>
+
+  <div class="card" style="margin-top:22px;">
+    <div class="section-title">🔗 Sumber Terpercaya</div>
+    <ul style="line-height:2;color:var(--text-soft);list-style:none;">
+      <li>• <a href="https://hellosehat.com/wanita/menstruasi/" target="_blank" rel="noopener" style="color:var(--rose-dark);font-weight:600;">Hello Sehat</a> — portal kesehatan terverifikasi medis</li>
+      <li>• <a href="https://bicaraperempuan.com/" target="_blank" rel="noopener" style="color:var(--rose-dark);font-weight:600;">Bicara Perempuan</a> — edukasi kesehatan reproduksi dari Bayer Indonesia</li>
+      <li>• <a href="https://pkbi.or.id/" target="_blank" rel="noopener" style="color:var(--rose-dark);font-weight:600;">PKBI</a> — layanan kesehatan seksual & reproduksi</li>
+      <li>• <a href="https://dktindonesia.org/" target="_blank" rel="noopener" style="color:var(--rose-dark);font-weight:600;">DKT Indonesia</a> — informasi & konsultasi kesehatan reproduksi</li>
+      <li>• <a href="https://hiferi.org/" target="_blank" rel="noopener" style="color:var(--rose-dark);font-weight:600;">HIFERI-POGI</a> — sumber ilmiah endokrinologi reproduksi & fertilitas</li>
+      <li>• <a href="https://kemkes.go.id/" target="_blank" rel="noopener" style="color:var(--rose-dark);font-weight:600;">Kemenkes RI</a> — regulasi & program kesehatan reproduksi resmi</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= PENGINGAT ================= -->
+<section class="page" id="page-pengingat">
+  <div class="breadcrumb">Beranda &gt; <b>Pengingat</b></div>
+  <h1>Pengingat</h1>
+  <div class="pengingat-grid">
+    <div class="card">
+      <div class="section-title">⏰ Daftar Pengingat</div>
+      <div id="reminderList"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" id="remJudul">➕ Tambah Pengingat</div>
+      <div class="form-group">
+        <label for="remType">Jenis</label>
+        <input type="text" id="remType" placeholder="Misal: Minum vitamin">
+      </div>
+      <div class="form-group" style="margin-top:12px;">
+        <label for="remTime">Waktu</label>
+        <input type="time" id="remTime" value="08:00">
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:18px;" id="remSimpan" onclick="addReminder()" disabled>+ Tambah pengingat</button>
+      <p class="bantu" id="remBantu">Isi jenis dan waktu untuk mengaktifkan tombol.</p>
+      <button class="btn btn-soft btn-block" id="remBatal" onclick="resetForm()" hidden>Batal ubah</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROFIL ================= -->
+<section class="page" id="page-profil">
+  <div class="breadcrumb">Beranda &gt; <b>Profil &amp; Pengaturan</b></div>
+  <div class="card">
+    <h1>👤 Profil dan pengaturan</h1>
+    <div class="form-grid">
+      <div class="form-group full"><label for="profNama">Nama</label><input type="text" id="profNama" placeholder="Nama panggilan"></div>
+      <div class="form-group"><label for="profSiklus">Panjang siklus (hari)</label><div class="stepper"><button type="button" aria-label="Kurangi panjang siklus" onclick="langkah('profSiklus',-1)">−</button><input type="number" id="profSiklus" min="20" max="45"><button type="button" aria-label="Tambah panjang siklus" onclick="langkah('profSiklus',1)">+</button></div></div>
+      <div class="form-group"><label for="profHaid">Lama haid (hari)</label><div class="stepper"><button type="button" aria-label="Kurangi lama haid" onclick="langkah('profHaid',-1)">−</button><input type="number" id="profHaid" min="1" max="10"><button type="button" aria-label="Tambah lama haid" onclick="langkah('profHaid',1)">+</button></div></div>
+      <div class="form-group full"><label for="profTerakhir">Hari pertama haid terakhir</label><input type="date" id="profTerakhir"></div>
+    </div>
+    <button class="btn btn-primary btn-block" style="margin-top:20px;" onclick="saveProfile()">Simpan profil</button>
+    <div class="section-title" style="margin-top:24px;">Mode tampilan</div>
+    <div class="modes">
+      <label><input type="radio" name="mode" value="auto"><span><b>Otomatis</b><small>Menyesuaikan layar</small></span></label>
+      <label><input type="radio" name="mode" value="mobile"><span><b>Mode mobile</b><small>Ringkas, menu bawah</small></span></label>
+      <label><input type="radio" name="mode" value="desktop"><span><b>Mode desktop</b><small>Lebar, menu atas</small></span></label>
+    </div>
+    <div class="privacy-box">🔒 <b>Privasi data:</b> Semua data tersimpan hanya di peramban ini dan tidak dikirim ke server.</div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== FOOTER (8) ===== -->
+<footer>
+  <div class="links">
+    <a href="#" onclick="bukaBantuan();return false">Bantuan &amp; FAQ</a>
+    <a href="#" onclick="navigate('profil');return false">Privasi data</a>
+  </div>
+  <p>© 2026 Lunara — Kalender Siklus Wanita. Perkiraan fase hanya informasi umum, bukan diagnosis medis. 💗</p>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="bantuan" aria-labelledby="bantuanJudul"></dialog>
+
+<script src="script.js"></script>
+</body>
+</html>
